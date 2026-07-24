@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Dropdown</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 400px;
+      margin: 50px auto;
+      text-align: center;
+    }
+    select {
+      padding: 10px;
+      font-size: 16px;
+      width: 100%;
+      margin-top: 20px;
+    }
+    #user-info {
+      margin-top: 20px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Select a User</h2>
+  
+  <!-- The dropdown -->
+  <select id="user-dropdown">
+    <option value="">-- Choose a user --</option>
+  </select>
+
+  <!-- Optional: display selected user details -->
+  <div id="user-info"></div>
+
+  <script>
+    // 1. Reference the dropdown element
+    const dropdown = document.getElementById('user-dropdown');
+    const infoDiv = document.getElementById('user-info');
+
+    // 2. Fetch users from our own API
+    fetch('/users')
+      .then(response => response.json())
+      .then(users => {
+        // 3. Loop through the array of users
+        users.forEach(user => {
+          // 4. Create an <option> for each user
+          const option = document.createElement('option');
+          option.value = user.id;        // the value sent when selected
+          option.textContent = user.name; // what the user sees
+          dropdown.appendChild(option);
+        });
+      })
+      .catch(error => {
+        console.error('Error fetching users:', error);
+        dropdown.innerHTML = '<option value="">Failed to load users</option>';
+      });
+
+    // 5. (Optional) Show user details when a user is selected
+    dropdown.addEventListener('change', (event) => {
+      const selectedId = event.target.value;
+      if (!selectedId) {
+        infoDiv.textContent = '';
+        return;
+      }
+      // Re-fetch single user or just display the name from the dropdown? 
+      // Since we already have the name in the option, we can show it directly:
+      const selectedName = dropdown.options[dropdown.selectedIndex].text;
+      infoDiv.textContent = `You selected: ${selectedName} (ID: ${selectedId})`;
+      // Alternatively, if you wanted full details, you could fetch /users/${selectedId}
+      // but for now this is enough.
+    });
+  </script>
+
+</body>
+</html>
